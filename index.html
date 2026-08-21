@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Práctica de Ortografía Contextual</title>
+    
+    <!-- Configuración PWA -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#FF8C00">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23FF8C00'/><text x='50%' y='55%' dominant-baseline='middle' text-anchor='middle' font-size='60'>✏️</text></svg>">
+
+    <style>
+        :root {
+            --bg-color: #f4f6f9;
+            --card-bg: #ffffff;
+            --text-color: #333333;
+            --accent-color: #2b5278;
+            --info-bg: #eef4fa;
+            --success-color: #2e7d32;
+            --error-color: #c62828;
+            --border-color: #cccccc;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 680px;
+            background-color: var(--card-bg);
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            color: var(--accent-color);
+            font-size: 22px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .selector-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            font-weight: bold;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 16px;
+            background-color: #fff;
+        }
+
+        .rule-box {
+            background-color: var(--info-bg);
+            border-left: 4px solid var(--accent-color);
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 0 4px 4px 0;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .rule-box h3 {
+            margin: 0 0 8px 0;
+            color: var(--accent-color);
+            font-size: 16px;
+        }
+
+        .exercise-card {
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 20px;
+            background-color: #fafafa;
+        }
+
+        .sentence {
+            font-size: 18px;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .blank {
+            font-weight: bold;
+            color: var(--accent-color);
+            text-decoration: underline;
+        }
+
+        .options-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        button.option-btn {
+            flex: 1;
+            min-width: 120px;
+            padding: 12px;
+            font-size: 16px;
+            border: 1px solid var(--accent-color);
+            background-color: #fff;
+            color: var(--accent-color);
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        button.option-btn:hover {
+            background-color: #eef4fa;
+        }
+
+        .feedback {
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 4px;
+            font-size: 15px;
+            display: none;
+            line-height: 1.5;
+        }
+
+        .feedback.correct {
+            display: block;
+            background-color: #e8f5e9;
+            color: var(--success-color);
+            border: 1px solid var(--success-color);
+        }
+
+        .feedback.incorrect {
+            display: block;
+            background-color: #ffebee;
+            color: var(--error-color);
+            border: 1px solid var(--error-color);
+        }
+
+        .next-btn {
+            width: 100%;
+            padding: 12px;
+            margin-top: 15px;
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            display: none;
+        }
+
+        .score-board {
+            text-align: right;
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Práctica de Ortografía Contextual</h1>
+    
+    <div class="selector-group">
+        <label for="category-select">Selecciona la regla a practicar:</label>
+        <select id="category-select" onchange="changeCategory()">
+            <option value="homofonas">Palabras Homófonas</option>
+            <option value="c_s">Uso de C y S</option>
+            <option value="h">Uso de H e H intermedia</option>
+            <option value="b_v">Uso de B y V</option>
+            <option value="y_ll">Uso de Y y LL</option>
+            <option value="g_j">Uso de G y J</option>
+            <option value="diptongo_hiato">Diptongos, Triptongos e Hiatos</option>
+        </select>
+    </div>
+
+    <div id="rule-display" class="rule-box"></div>
+
+    <div class="score-board">
+        Aciertos: <span id="score">0</span> / <span id="total-questions">15</span>
+    </div>
+
+    <div class="exercise-card">
+        <div class="sentence" id="sentence-display">Cargando ejercicio...</div>
+        <div class="options-group" id="options-container"></div>
+        <div class="feedback" id="feedback-display"></div>
+        <button class="next-btn" id="next-btn" onclick="nextQuestion()">Siguiente ejercicio</button>
+    </div>
+</div>
+
+<script>
+const rulesSummary = {
+    homofonas: "<strong>Regla general:</strong> Las palabras homófonas suenan igual pero tienen un significado y una grafía distintos según el contexto de la oración (ej. <em>echo</em> de verter/tirar vs <em>hecho</em> del verbo hacer).",
+    c_s: "<strong>Regla general:</strong> Se usa <strong>C</strong> en las terminaciones <em>-ción</em> (asociadas a -tor/-do) y en <em>concejo</em> (órgano municipal). Se usa <strong>S</strong> en terminaciones <em>-sión</em> (asociadas a -so/-sor) y en <em>consejo</em> (recomendación).",
+    h: "<strong>Regla general:</strong> Se escriben con <strong>H</strong> las palabras que empiezan por diptongos (ia, ie, ue, ui), prefijos como <em>hidr-</em>, y palabras de origen clásico con H intermedia como <em>cohete</em> o <em>prohibir</em>.",
+    b_v: "<strong>Regla general:</strong> Se escribe <strong>B</strong> tras 'm' (mb) y en palabras terminadas en <em>-bilidad</em> (excepto movilidad/civilidad). Se escribe <strong>V</strong> tras 'n' (nv) y en los pretéritos como <em>tuvo, estuve, anduvo</em>.",
+    y_ll: "<strong>Regla general:</strong> Se escribe <strong>Y</strong> en palabras con prefijo <em>in-</em> (inyección) y formas del verbo ir (<em>vaya</em>). Se escribe <strong>LL</strong> en la mayoría de palabras terminadas en <em>-illo/-illa</em> y en sustantivos como <em>valla</em> (cerca).",
+    g_j: "<strong>Regla general:</strong> Se usa <strong>G</strong> en verbos terminados en <em>-ger, -gir</em> (excepto tejer y crujir). Se usa <strong>J</strong> en las terminaciones <em>-aje, -eje</em> y en las formas verbales con sonido 'j' cuyo infinitivo no lleva g ni j (ej. dijo del verbo decir).",
+    diptongo_hiato: "<strong>Regla general:</strong> <br>• <strong>Diptongo:</strong> Unión de vocal abierta (a,e,o) + cerrada (i,u) o dos cerradas en la misma sílaba.<br>• <strong>Hiato:</strong> Dos vocales abiertas juntas (separadas) o vocal cerrada tónica con tilde + abierta (ej. <em>rí-o, pa-ís</em>).<br>• <strong>Triptongo:</strong> Tres vocales en la misma sílaba (cerrada + abierta + cerrada) como en <em>Uruguay</em>."
+};
+
+const dataset = {
+    homofonas: [
+        { sentence: "Primero <span class='blank'>____</span> los ingredientes en el recipiente y luego los mezclo bien.", options: ["echo", "hecho"], correct: "echo", explanation: "'Echo' proviene del verbo echar (tirar/verter) y se escribe sin H." },
+        { sentence: "El trabajo de investigación ya está completamente <span class='blank'>____</span>.", options: ["echo", "hecho"], correct: "hecho", explanation: "'Hecho' es el participio del verbo hacer y se escribe con H." },
+        { sentence: "El fontanero tuvo que cambiar el <span class='blank'>____</span> de la cocina porque tenía una fuga.", options: ["tubo", "tuvo"], correct: "tubo", explanation: "'Tubo' con B es la pieza cilíndrica. 'Tuvo' con V pertenece al verbo tener." },
+        { sentence: "Ayer mi hermano <span class='blank'>____</span> un problema con el coche.", options: ["tuvo", "tubo"], correct: "tuvo", explanation: "'Tuvo' con V es la tercera persona del pretérito del verbo tener." },
+        { sentence: "Mañana vamos <span class='blank'>____</span> una película al cine.", options: ["a ver", "haber"], correct: "a ver", explanation: "'A ver' expresa la acción de mirar. 'Haber' es el verbo auxiliar." },
+        { sentence: "Tiene que <span class='blank'>____</span> un error en esta cuenta de sumar.", options: ["haber", "a ver"], correct: "haber", explanation: "'Haber' es el verbo impersonal que denota existencia." },
+        { sentence: "La hierba del campo crece muy <span class='blank'>____</span> tras las lluvias de primavera.", options: ["basta", "vasta"], correct: "basta", explanation: "'Basta' con B significa tosca, ordinaria o abundante." },
+        { sentence: "Desde el mirador contemplamos una <span class='blank'>____</span> llanura verde.", options: ["vasta", "basta"], correct: "vasta", explanation: "'Vasta' con V significa extensa o muy grande." },
+        { sentence: "No sé si la fruta está <span class='blank'>____</span> para comer hoy.", options: ["savias", "sabia"], correct: "sabia", explanation: "'Sabia' con B se refiere a una persona con sabiduría." },
+        { sentence: "La <span class='blank'>____</span> de los árboles transporta los nutrientes necesarios.", options: ["savia", "sabia"], correct: "savia", explanation: "'Savia' con V es el líquido de las plantas." },
+        { sentence: "Voy a <span class='blank'>____</span> el queso para la pasta de la cena.", options: ["rallar", "rayar"], correct: "rallar", explanation: "'Rallar' con LL es desmenuzar algo con un rallador." },
+        { sentence: "El niño empezó a <span class='blank'>____</span> la hoja con un lápiz rojo.", options: ["rayar", "rallar"], correct: "rayar", explanation: "'Rayar' con Y significa hacer rayas o trazos." },
+        { sentence: "La <span class='blank'>____</span> de las vacas comía tranquilamente en el prado.", options: ["atajo", "hatajo"], correct: "hatajo", explanation: "'Hatajo' con H se refiere a un pequeño grupo de ganado." },
+        { sentence: "Tomamos un <span class='blank'>____</span> para llegar más rápido al pueblo.", options: ["atajo", "hatajo"], correct: "atajo", explanation: "'Atajo' sin H es el camino más corto para ir a un lugar." },
+        { sentence: "Iré a la biblioteca en cuanto <span class='blank'>____</span> terminado los deberes.", options: ["haya", "halla"], correct: "haya", explanation: "'Haya' con Y es del verbo haber. 'Halla' con LL es del verbo hallar." }
+    ],
+    c_s: [
+        { sentence: "La solu<span class='blank'>_</span>ión al problema requirió la ayuda de un especialista.", options: ["c", "s"], correct: "c", explanation: "Se escribe C en terminaciones -ción derivadas de verbos afines." },
+        { sentence: "El alcalde convocó a los vecinos a una reunión en el con<span class='blank'>_</span>ejo municipal.", options: ["c", "s"], correct: "c", explanation: "'Concejo' con C se refiere al ayuntamiento o corporación municipal." },
+        { sentence: "Le pedí un con<span class='blank'>_</span>ejo sobre qué carrera estudiar.", options: ["s", "c"], correct: "s", explanation: "'Consejo' con S significa recomendación o sugerencia." },
+        { sentence: "La expre<span class='blank'>_</span>ión de su rostro reflejaba mucha tranquilidad.", options: ["s", "c"], correct: "s", explanation: "Se escribe S en terminaciones -sión derivadas de palabras con -so." },
+        { sentence: "La ilu<span class='blank'>_</span>ión de los alumnos era muy evidente antes del viaje.", options: ["s", "c"], correct: "s", explanation: "La terminación -sión se escribe con S en palabras afines como iluso." },
+        { sentence: "La protec<span class='blank'>_</span>ión del medio ambiente es una responsabilidad colectiva.", options: ["c", "s"], correct: "c", explanation: "Se escribe C en -ción por derivar de 'protector/protegido'." },
+        { sentence: "El permi<span class='blank'>_</span>o de conducir debe renovarse periódicamente.", options: ["s", "c"], correct: "s", explanation: "'Permiso' se escribe con S." },
+        { sentence: "En aquella oca<span class='blank'>_</span>ión no pudimos asistir a la conferencia.", options: ["sión (con S)", "ción (con C)"], correct: "sión (con S)", explanation: "Ocasión se escribe con S." },
+        { sentence: "Compró una doci<span class='blank'>_</span>ena de huevos en la tienda del barrio.", options: ["c", "s"], correct: "c", explanation: "Las palabras derivadas de doce se escriben con C." },
+        { sentence: "Su deci<span class='blank'>_</span>ión fue respetada por todos los miembros del equipo.", options: ["sión (con S)", "ción (con C)"], correct: "sión (con S)", explanation: "Decisión se escribe con S por derivar de decisivo." },
+        { sentence: "El ac<span class='blank'>_</span>eso a la instalación está restringido por seguridad.", options: ["c", "s"], correct: "c", explanation: "Acceso se escribe con doble C (cc)." },
+        { sentence: "La pa<span class='blank'>_</span>ión por el arte se nota en cada una de sus obras.", options: ["sión (con S)", "ción (con C)"], correct: "sión (con S)", explanation: "Pasión se escribe con S." },
+        { sentence: "Fue necesario ha<span class='blank'>_</span>er una pausa en mitad del camino.", options: ["c", "s"], correct: "c", explanation: "El verbo hacer se escribe con C." },
+        { sentence: "El tra<span class='blank'>_</span>o de la línea debe ser firme y recto.", options: ["z", "s"], correct: "z", explanation: "Trazo se escribe con Z." },
+        { sentence: "La a<span class='blank'>_</span>eutuna es un fruto muy común en nuestra región.", options: ["c", "s"], correct: "c", explanation: "Aceituna se escribe con C." }
+    ],
+    h: [
+        { sentence: "Los niños vieron volar un co<span class='blank'>_</span>ete durante el festival.", options: ["h", "sin H"], correct: "h", explanation: "'Cohete' lleva H intermedia." },
+        { sentence: "Está estrictamente pro<span class='blank'>_</span>ibido estacionar en este lugar.", options: ["h", "sin H"], correct: "h", explanation: "'Prohibido' lleva H intermedia tras la sílaba pro-." },
+        { sentence: "Es necesario mantener una adecuada <span class='blank'>_</span>idratación durante el ejercicio.", options: ["h", "sin H"], correct: "h", explanation: "Las palabras que empiezan por hidr- siempre llevan H." },
+        { sentence: "El pájaro hizo su nido en el <span class='blank'>_</span>ueco del árbol.", options: ["h", "sin H"], correct: "h", explanation: "Palabras que empiezan por 'ue' llevan H inicial." },
+        { sentence: "Servirán el té en una jarra de <span class='blank'>_</span>ielo.", options: ["h", "sin H"], correct: "h", explanation: "Palabras que empiezan por 'ie' llevan H inicial." },
+        { sentence: "El herrero trabaja el <span class='blank'>_</span>ierro con destreza.", options: ["h", "sin H"], correct: "h", explanation: "Hierro lleva H inicial por empezar por 'ie'." },
+        { sentence: "Compramos pan de <span class='blank'>_</span>arina integral en la panadería.", options: ["h", "sin H"], correct: "h", explanation: "Harina se escribe con H." },
+        { sentence: "Aquella historia nos pareció muy <span class='blank'>_</span>umorística.", options: ["h", "sin H"], correct: "h", explanation: "Palabras derivadas de humor llevan H inicial." },
+        { sentence: "La re<span class='blank'>_</span>abilitación del edificio durará tres meses.", options: ["h", "sin H"], correct: "h", explanation: "Rehabilitación mantiene la H de hábil/habitar." },
+        { sentence: "No debemos des<span class='blank'>_</span>acer lo que ya hemos avanzado.", options: ["h", "sin H"], correct: "h", explanation: "Deshacer conserva la H del verbo hacer." },
+        { sentence: "Teníamos muchas <span class='blank'>_</span>uellas en el barro tras la caminata.", options: ["h", "sin H"], correct: "h", explanation: "Huella empieza por 'ue' y lleva H." },
+        { sentence: "El ave voló por el <span class='blank'>_</span>uerfano campo.", options: ["h", "sin H"], correct: "h", explanation: "Huérfano empieza por 'ue' y lleva H." },
+        { sentence: "Nos dio una buena acogida con mucha <span class='blank'>_</span>ospitalidad.", options: ["h", "sin H"], correct: "h", explanation: "Hospitalidad se escribe con H." },
+        { sentence: "En el zoológico vimos una gran <span class='blank'>_</span>iena.", options: ["h", "sin H"], correct: "h", explanation: "Hiena empieza por 'ie' y lleva H." },
+        { sentence: "El <span class='blank'>_</span>umo de la chimenea salía lentamente.", options: ["h", "sin H"], correct: "h", explanation: "Humo se escribe con H inicial." }
+    ],
+    b_v: [
+        { sentence: "Aquel joven siempre demostró una gran amabi<span class='blank'>_</span>idad.", options: ["lidad (con B)", "lidad (con V)"], correct: "lidad (con B)", explanation: "Palabras terminadas en -bilidad llevan B." },
+        { sentence: "Ayer él tu<span class='blank'>_</span>o que caminar varios kilómetros por la avería.", options: ["v", "b"], correct: "v", explanation: "Pretérito perfecto de tener (tuvo) lleva V." },
+        { sentence: "Es imprescindible revi<span class='blank'>_</span>ar el texto antes de la publicación.", options: ["s (con V)", "s (con B)"], correct: "s (con V)", explanation: "Revisar deriva de ver/visión y lleva V." },
+        { sentence: "Llevaba una co<span class='blank'>_</span>erta de lana para protegerse del frío.", options: ["mbierta (con B)", "mvierta (con V)"], correct: "mbierta (con B)", explanation: "Antes de B siempre se escribe M (mb)." },
+        { sentence: "Fue una experiencia inol<span class='blank'>_</span>idable para todo el grupo.", options: ["vi", "bi"], correct: "vi", explanation: "Inolvidable lleva V tras N (nv) y B en -ble." },
+        { sentence: "El auto<span class='blank'>_</span>ús llegó puntual a la estación.", options: ["b", "v"], correct: "b", explanation: "Autobús se escribe con B." },
+        { sentence: "El animal se mos<span class='blank'>_</span>raba muy dócil con los cuidadores.", options: ["traba (con B)", "traba (con V)"], correct: "traba (con B)", explanation: "Pretérito imperfecto (-aba) lleva B." },
+        { sentence: "Siempre reci<span class='blank'>_</span>ía a sus visitas con una sonrisa.", options: ["bía", "vía"], correct: "bía", explanation: "Verbos terminados en -bir llevan B." },
+        { sentence: "Es necesario ad<span class='blank'>_</span>ertir a los transeúntes sobre el peligro.", options: ["v", "b"], correct: "v", explanation: "Tras el prefijo ad- se escribe V." },
+        { sentence: "La mo<span class='blank'>_</span>ilidad reducida requiere accesos adaptados.", options: ["vilidad (con V)", "bilidad (con B)"], correct: "vilidad (con V)", explanation: "Movilidad es excepción a -bilidad y lleva V." },
+        { sentence: "Caminá<span class='blank'>_</span>amos por la orilla del río al atardecer.", options: ["bamos (con B)", "vamos (con V)"], correct: "bamos (con B)", explanation: "Pretérito imperfecto (-bamos) lleva B." },
+        { sentence: "La ne<span class='blank'>_</span>era guardaba los alimentos bien frescos.", options: ["v", "b"], correct: "v", explanation: "Nevera se escribe con V." },
+        { sentence: "Su actitud demostró una gran sa<span class='blank'>_</span>iduría.", options: ["b", "v"], correct: "b", explanation: "Sabiduría se escribe con B." },
+        { sentence: "Ese objeto es muy fra<span class='blank'>_</span>il y puede romperse.", options: ["gil (con G)", "jil (con J)"], correct: "gil (con G)", explanation: "Frágil se escribe con G." },
+        { sentence: "El su<span class='blank'>_</span>suelo de la ciudad alberga antiguas galerías.", options: ["b", "v"], correct: "b", explanation: "El prefijo sub- lleva B." }
+    ],
+    y_ll: [
+        { sentence: "Es importante que él va<span class='blank'>_</span>a a la consulta médica a tiempo.", options: ["y", "ll"], correct: "y", explanation: "'Vaya' con Y es del verbo ir." },
+        { sentence: "Colocaron una va<span class='blank'>_</span>a de madera alrededor del jardín.", options: ["ll", "y"], correct: "ll", explanation: "'Valla' con LL es una cerca." },
+        { sentence: "El médico le aplicó una in<span class='blank'>_</span>ección para aliviar el dolor.", options: ["ye", "lle"], correct: "ye", explanation: "Tras prefijo in- se escribe Y." },
+        { sentence: "El niño encontró una pequeña santi<span class='blank'>_</span>a en el campo.", options: ["lla", "ya"], correct: "lla", explanation: "Terminaciones -illa/-illo llevan LL." },
+        { sentence: "No te apo<span class='blank'>_</span>es en esa pared recién pintada.", options: ["yes", "lles"], correct: "yes", explanation: "El verbo apoyar lleva Y." },
+        { sentence: "El bote ca<span class='blank'>_</span>ó al río por el fuerte viento.", options: ["yó", "lló"], correct: "yó", explanation: "Formas de caer sin ll ni y llevan Y (cayó)." },
+        { sentence: "El perro empezó a a<span class='blank'>_</span>ular durante la noche.", options: ["ll", "y"], correct: "ll", explanation: "Aullar se escribe con LL." },
+        { sentence: "Había un pro<span class='blank'>_</span>ecto muy interesante sobre energías renovables.", options: ["yec", "llec"], correct: "yec", explanation: "Secuencia -yec- lleva Y." },
+        { sentence: "Compró una boci<span class='blank'>_</span>a para la bicicleta de carreras.", options: ["lla", "ya"], correct: "lla", explanation: "Boquilla termina en -illa (LL)." },
+        { sentence: "Aquel hombre le e<span class='blank'>_</span>ó la mano cuando más lo necesitaba.", options: ["ch", "hch"], correct: "ch", explanation: "Echó (echar) va sin H." },
+        { sentence: "Es un plato muy sen<span class='blank'>_</span>illo de preparar.", options: ["cillo (con C)", "sillo (con S)"], correct: "cillo (con C)", explanation: "Sencillo lleva C y termina en -illo (LL)." },
+        { sentence: "La lluvia comenzó a ca<span class='blank'>_</span>er intensamente.", options: ["er", "her"], correct: "er", explanation: "Caer se escribe sin H." },
+        { sentence: "Tuvimos que le<span class='blank'>_</span>er el documento con detenimiento.", options: ["er", "her"], correct: "er", explanation: "Leer no lleva H." },
+        { sentence: "El marti<span class='blank'>_</span>o es una herramienta básica de carpintería.", options: ["llo", "yo"], correct: "llo", explanation: "Martillo termina en -illo (LL)." },
+        { sentence: "Aquella joya está hecha de un bri<span class='blank'>_</span>ante muy puro.", options: ["llan", "yan"], correct: "llan", explanation: "Brillante se escribe con LL." }
+    ],
+    g_j: [
+        { sentence: "Es necesario corre<span class='blank'>_</span>ir el texto antes de la entrega.", options: ["g", "j"], correct: "g", explanation: "Verbos en -ger/-gir llevan G." },
+        { sentence: "El artesano debe te<span class='blank'>_</span>er la manta con sumo cuidado.", options: ["j", "g"], correct: "j", explanation: "'Tejer' es excepción a -ger/-gir y lleva J." },
+        { sentence: "Guardó todas sus pertenencias en el equipa<span class='blank'>_</span>e de mano.", options: ["je", "ge"], correct: "je", explanation: "Terminaciones -aje/-eje llevan J." },
+        { sentence: "El profesor nos pi<span class='blank'>_</span>ió que entregáramos el trabajo el lunes.", options: ["d", "di"], correct: "d", explanation: "Pidió proviene de pedir." },
+        { sentence: "Él nos di<span class='blank'>_</span>o la verdad desde el primer momento.", options: ["jo", "go"], correct: "jo", explanation: "Pretérito de decir lleva J (dijo)." },
+        { sentence: "Su actuación fue verdaderamente ma<span class='blank'>_</span>estuosa.", options: ["j", "g"], correct: "j", explanation: "Majestuosa se escribe con J." },
+        { sentence: "Es un re<span class='blank'>_</span>istro oficial de documentos públicos.", options: ["g", "j"], correct: "g", explanation: "Registro se escribe con G." },
+        { sentence: "La tra<span class='blank'>_</span>edia conmocionó a toda la comunidad.", options: ["g", "j"], correct: "g", explanation: "Tragedia se escribe con G." },
+        { sentence: "El ruido del motor empezó a cru<span class='blank'>_</span>ir de repente.", options: ["jir", "gir"], correct: "jir", explanation: "'Crujir' es excepción a -gir y lleva J." },
+        { sentence: "Debemos de<span class='blank'>_</span>ar las llaves en la recepción del hotel.", options: ["jar", "gar"], correct: "jar", explanation: "Dejar se escribe con J." },
+        { sentence: "El le<span class='blank'>_</span>islador presentó una nueva propuesta parlamentaria.", options: ["g", "j"], correct: "g", explanation: "Palabras que empiezan por legi- llevan G." },
+        { sentence: "Lograron esco<span class='blank'>_</span>er la mejor opción entre las disponibles.", options: ["ger", "jer"], correct: "ger", explanation: "Escoger termina en -ger (G)." },
+        { sentence: "El ori<span class='blank'>_</span>en de la leyenda es muy antiguo.", options: ["gen", "jen"], correct: "gen", explanation: "Origen se escribe con G." },
+        { sentence: "Su comportamiento fue muy plau<span class='blank'>_</span>ible.", options: ["sible", "cible"], correct: "sible", explanation: "Plausible se escribe con S." },
+        { sentence: "El paisa<span class='blank'>_</span>e montañoso era espectacular durante la mañana.", options: ["je", "ge"], correct: "je", explanation: "Terminación -aje lleva J." }
+    ],
+    diptongo_hiato: [
+        { sentence: "La palabra 'país' tiene la secuencia pa-ís, por lo que forma un <span class='blank'>____</span>.", options: ["hiato (lleva tilde)", "diptongo (sin tilde)"], correct: "hiato (lleva tilde)", explanation: "Hiato acentual: vocal cerrada tónica (í) junto a abierta (a)." },
+        { sentence: "En la frase 'El viento soplaba con fuerza', la palabra 'viento' contiene un <span class='blank'>____</span>.", options: ["diptongo (vien-to)", "hiato (vi-en-to)"], correct: "diptongo (vien-to)", explanation: "Diptongo: cerrada átona (i) + abierta (e)." },
+        { sentence: "En la palabra 'Uruguay', la sílaba final 'guay' contiene un <span class='blank'>____</span>.", options: ["triptongo", "diptongo"], correct: "triptongo", explanation: "Triptongo: tres vocales en la misma sílaba." },
+        { sentence: "La palabra 'teatro' se divide en te-a-tro, lo que constituye un <span class='blank'>____</span>.", options: ["hiato simple", "diptongo"], correct: "hiato simple", explanation: "Dos vocales abiertas (e, a) siempre forman hiato." },
+        { sentence: "La palabra 'ciudad' se pronuncia en dos sílabas (ciu-dad) porque tiene un <span class='blank'>____</span>.", options: ["diptongo", "hiato"], correct: "diptongo", explanation: "Dos vocales cerradas distintas (i, u) forman diptongo." },
+        { sentence: "El nombre 'María' se divide en Ma-rí-a, por lo que contiene un <span class='blank'>____</span>.", options: ["hiato acentual", "diptongo"], correct: "hiato acentual", explanation: "Vocal cerrada tónica (í) con abierta (a) forma hiato." },
+        { sentence: "En la palabra 'fuego', la combinación de vocales 'ue' es un <span class='blank'>____</span>.", options: ["diptongo", "hiato"], correct: "diptongo", explanation: "Cerrada (u) + abierta (e) forma diptongo." },
+        { sentence: "La palabra 'caos' se divide en ca-os, por lo tanto presenta un <span class='blank'>____</span>.", options: ["hiato", "diptongo"], correct: "hiato", explanation: "Dos vocales abiertas no forman diptongo." },
+        { sentence: "En el verbo 'estudiáis', las tres vocales juntas en '-iáis' forman un <span class='blank'>____</span>.", options: ["triptongo", "diptongo"], correct: "triptongo", explanation: "Tres vocales en la misma sílaba forman triptongo." },
+        { sentence: "La palabra 'baúl' lleva tilde en la 'ú' porque se produce un <span class='blank'>____</span>.", options: ["hiato acentual", "diptongo"], correct: "hiato acentual", explanation: "Fuerza en cerrada 'u' junto a 'a' genera hiato." },
+        { sentence: "En la palabra 'puerta', la secuencia 'ue' se pronuncia junta formando un <span class='blank'>____</span>.", options: ["diptongo", "hiato"], correct: "diptongo", explanation: "Cerrada átona 'u' y abierta 'e' forman diptongo." },
+        { sentence: "La palabra 'poeta' contiene dos vocales abiertas juntas (o, e), creando un <span class='blank'>____</span>.", options: ["hiato", "diptongo"], correct: "hiato", explanation: "Vocales abiertas se separan en hiato (po-e-ta)." },
+        { sentence: "En 'limpiabotas', la secuencia '-pia-' de la primera parte es un <span class='blank'>____</span>.", options: ["diptongo", "hiato"], correct: "diptongo", explanation: "Unión de 'i' y 'a' en una sílaba es diptongo." },
+        { sentence: "La palabra 'raíz' se separa como ra-íz, lo cual representa un <span class='blank'>____</span>.", options: ["hiato", "diptongo"], correct: "hiato", explanation: "Vocal 'í' tónica genera hiato con 'a'." },
+        { sentence: "En el verbo 'cambiáis', la combinación '-iái-' constituye un <span class='blank'>____</span>.", options: ["triptongo", "diptongo"], correct: "triptongo", explanation: "Tres vocales continuas forman triptongo." }
+    ]
+};
+
+let currentCategory = "homofonas";
+let currentQuestionIndex = 0;
+let score = 0;
+
+function updateRuleDisplay() {
+    const ruleBox = document.getElementById("rule-display");
+    ruleBox.innerHTML = `<h3>Regla de la categoría:</h3>${rulesSummary[currentCategory]}`;
+}
+
+function loadQuestion() {
+    updateRuleDisplay();
+    const questions = dataset[currentCategory];
+    const q = questions[currentQuestionIndex];
+
+    document.getElementById("total-questions").innerText = questions.length;
+    document.getElementById("sentence-display").innerHTML = `<strong>${currentQuestionIndex + 1}.</strong> ${q.sentence}`;
+    
+    const feedbackDisplay = document.getElementById("feedback-display");
+    feedbackDisplay.className = "feedback";
+    feedbackDisplay.style.display = "none";
+    feedbackDisplay.innerHTML = "";
+
+    document.getElementById("next-btn").style.display = "none";
+
+    const optionsContainer = document.getElementById("options-container");
+    optionsContainer.innerHTML = "";
+
+    q.options.forEach(option => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.innerText = option;
+        btn.onclick = () => checkAnswer(option, q.correct, q.explanation);
+        optionsContainer.appendChild(btn);
+    });
+}
+
+function checkAnswer(selected, correct, explanation) {
+    const feedbackDisplay = document.getElementById("feedback-display");
+    const optionButtons = document.querySelectorAll(".option-btn");
+
+    optionButtons.forEach(btn => btn.disabled = true);
+
+    if (selected === correct) {
+        score++;
+        document.getElementById("score").innerText = score;
+        feedbackDisplay.className = "feedback correct";
+        feedbackDisplay.innerHTML = `<strong>¡Correcto!</strong><br>${explanation}`;
+    } else {
+        feedbackDisplay.className = "feedback incorrect";
+        feedbackDisplay.innerHTML = `<strong>Incorrecto.</strong> La opción correcta era <em>${correct}</em>.<br><br><strong>Explicación:</strong> ${explanation}<br><br><strong>Recuerda la regla:</strong> ${rulesSummary[currentCategory]}`;
+    }
+
+    feedbackDisplay.style.display = "block";
+    document.getElementById("next-btn").style.display = "block";
+}
+
+function nextQuestion() {
+    const questions = dataset[currentCategory];
+    currentQuestionIndex = (currentQuestionIndex + 1) % questions.length;
+    loadQuestion();
+}
+
+function changeCategory() {
+    currentCategory = document.getElementById("category-select").value;
+    currentQuestionIndex = 0;
+    score = 0;
+    document.getElementById("score").innerText = score;
+    loadQuestion();
+}
+
+window.onload = loadQuestion;
+</script>
+
+</body>
+</html>
