@@ -185,6 +185,7 @@
             <option value="y_ll">Uso de Y y LL</option>
             <option value="g_j">Uso de G y J</option>
             <option value="diptongo_hiato">Diptongos, Triptongos e Hiatos</option>
+            <option value="acentuacion">Acentuación (Agudas, Llanas, Esdrújulas)</option>
         </select>
     </div>
 
@@ -204,13 +205,14 @@
 
 <script>
 const rulesSummary = {
-    homofonas: "<strong>Regla general:</strong> Las palabras homófonas suenan igual pero tienen un significado y una grafía distintos según el contexto de la oración (ej. <em>echo</em> de verter/tirar vs <em>hecho</em> del verbo hacer).",
-    c_s: "<strong>Regla general:</strong> Se usa <strong>C</strong> en las terminaciones <em>-ción</em> (asociadas a -tor/-do) y en <em>concejo</em> (órgano municipal). Se usa <strong>S</strong> en terminaciones <em>-sión</em> (asociadas a -so/-sor) y en <em>consejo</em> (recomendación).",
-    h: "<strong>Regla general:</strong> Se escriben con <strong>H</strong> las palabras que empiezan por diptongos (ia, ie, ue, ui), prefijos como <em>hidr-</em>, y palabras de origen clásico con H intermedia como <em>cohete</em> o <em>prohibir</em>.",
-    b_v: "<strong>Regla general:</strong> Se escribe <strong>B</strong> tras 'm' (mb) y en palabras terminadas en <em>-bilidad</em> (excepto movilidad/civilidad). Se escribe <strong>V</strong> tras 'n' (nv) y en los pretéritos como <em>tuvo, estuve, anduvo</em>.",
-    y_ll: "<strong>Regla general:</strong> Se escribe <strong>Y</strong> en palabras con prefijo <em>in-</em> (inyección) y formas del verbo ir (<em>vaya</em>). Se escribe <strong>LL</strong> en la mayoría de palabras terminadas en <em>-illo/-illa</em> y en sustantivos como <em>valla</em> (cerca).",
-    g_j: "<strong>Regla general:</strong> Se usa <strong>G</strong> en verbos terminados en <em>-ger, -gir</em> (excepto tejer y crujir). Se usa <strong>J</strong> en las terminaciones <em>-aje, -eje</em> y en las formas verbales con sonido 'j' cuyo infinitivo no lleva g ni j (ej. dijo del verbo decir).",
-    diptongo_hiato: "<strong>Regla general:</strong> <br>• <strong>Diptongo:</strong> Unión de vocal abierta (a,e,o) + cerrada (i,u) o dos cerradas en la misma sílaba.<br>• <strong>Hiato:</strong> Dos vocales abiertas juntas (separadas) o vocal cerrada tónica con tilde + abierta (ej. <em>rí-o, pa-ís</em>).<br>• <strong>Triptongo:</strong> Tres vocales en la misma sílaba (cerrada + abierta + cerrada) como en <em>Uruguay</em>."
+    homofonas: "<strong>Regla general:</strong> Las palabras homófonas suenan igual pero se escriben distinto según su significado (ej. <em>hola</em> de saludo con H vs <em>ola</em> del mar sin H; <em>concejo</em> de ayuntamiento con C vs <em>consejo</em> de recomendación con S).",
+    c_s: "<strong>Regla general:</strong> Se usa <strong>C</strong> en terminaciones <em>-ción</em> (asociadas a -tor/-do) y en derivaciones de números como <em>docena</em>. Se usa <strong>S</strong> en terminaciones <em>-sión</em> (asociadas a -so/-sor) y palabras como <em>consejo</em>.",
+    h: "<strong>Regla general:</strong> Se escriben con <strong>H</strong> las palabras que empiezan por diptongos (ia, ie, ue, ui), prefijos como <em>hidr-</em>, y palabras con H intermedia como <em>cohete</em> o <em>prohibir</em>.",
+    b_v: "<strong>Regla general:</strong> Se escribe <strong>B</strong> tras 'm' (mb), en terminaciones <em>-bilidad</em> y en pretéritos imperfectos (-aba). Se escribe <strong>V</strong> tras 'n' (nv) y en pretéritos perfectos como <em>tuvo, estuve, anduvo</em>.",
+    y_ll: "<strong>Regla general:</strong> Se escribe <strong>Y</strong> en palabras con prefijo <em>in-</em> (inyección) y formas del verbo ir (<em>vaya</em>). Se escribe <strong>LL</strong> en palabras terminadas en <em>-illo/-illa</em> y sustantivos como <em>llave, silla, galleta</em>.",
+    g_j: "<strong>Regla general:</strong> Se usa <strong>G</strong> en verbos terminados en <em>-ger, -gir</em> (excepto tejer y crujir) y palabras con <em>gente</em>. Se usa <strong>J</strong> en terminaciones <em>-aje, -eje</em> y palabras como <em>jirafa</em>.",
+    diptongo_hiato: "<strong>Regla general:</strong> <br>• <strong>Diptongo:</strong> Unión de vocal abierta (a,e,o) + cerrada (i,u) o dos cerradas en la misma sílaba.<br>• <strong>Hiato:</strong> Dos vocales abiertas juntas o vocal cerrada tónica con tilde + abierta.<br>• <strong>Triptongo:</strong> Tres vocales en la misma sílaba.",
+    acentuacion: "<strong>Regla general de acentuación:</strong><br>• <strong>Agudas:</strong> Sílaba tónica al final. Llevan tilde si terminan en n, s o vocal.<br>• <strong>Llanas (Graves):</strong> Sílaba tónica en la penúltima sílaba. Llevan tilde si NO terminan en n, s o vocal.<br>• <strong>Esdrújulas:</strong> Sílaba tónica en la antepenúltima sílaba. Siempre llevan tilde."
 };
 
 const dataset = {
@@ -223,12 +225,12 @@ const dataset = {
         { sentence: "Tiene que <span class='blank'>____</span> un error en esta cuenta de sumar.", options: ["haber", "a ver"], correct: "haber", explanation: "'Haber' es el verbo impersonal que denota existencia." },
         { sentence: "La hierba del campo crece muy <span class='blank'>____</span> tras las lluvias de primavera.", options: ["basta", "vasta"], correct: "basta", explanation: "'Basta' con B significa tosca, ordinaria o abundante." },
         { sentence: "Desde el mirador contemplamos una <span class='blank'>____</span> llanura verde.", options: ["vasta", "basta"], correct: "vasta", explanation: "'Vasta' con V significa extensa o muy grande." },
-        { sentence: "No sé si la fruta está <span class='blank'>____</span> para comer hoy.", options: ["savias", "sabia"], correct: "sabia", explanation: "'Sabia' con B se refiere a una persona con sabiduría." },
-        { sentence: "La <span class='blank'>____</span> de los árboles transporta los nutrientes necesarios.", options: ["savia", "sabia"], correct: "savia", explanation: "'Savia' con V es el líquido de las plantas." },
+        { sentence: "Le dijo '<span class='blank'>____</span>' al entrar en el aula.", options: ["Hola", "Ola"], correct: "Hola", explanation: "'Hola' con H es la fórmula de saludo. 'Ola' sin H es la onda de agua del mar." },
+        { sentence: "Una enorme <span class='blank'>____</span> arrastró la tabla de surf.", options: ["ola", "hola"], correct: "ola", explanation: "'Ola' sin H es la masa de agua en movimiento en el mar." },
         { sentence: "Voy a <span class='blank'>____</span> el queso para la pasta de la cena.", options: ["rallar", "rayar"], correct: "rallar", explanation: "'Rallar' con LL es desmenuzar algo con un rallador." },
         { sentence: "El niño empezó a <span class='blank'>____</span> la hoja con un lápiz rojo.", options: ["rayar", "rallar"], correct: "rayar", explanation: "'Rayar' con Y significa hacer rayas o trazos." },
-        { sentence: "La <span class='blank'>____</span> de las vacas comía tranquilamente en el prado.", options: ["atajo", "hatajo"], correct: "hatajo", explanation: "'Hatajo' con H se refiere a un pequeño grupo de ganado." },
-        { sentence: "Tomamos un <span class='blank'>____</span> para llegar más rápido al pueblo.", options: ["atajo", "hatajo"], correct: "atajo", explanation: "'Atajo' sin H es el camino más corto para ir a un lugar." },
+        { sentence: "El <span class='blank'>____</span> municipal aprobó las obras del parque.", options: ["concejo", "consejo"], correct: "concejo", explanation: "'Concejo' con C es el órgano o corporación del ayuntamiento." },
+        { sentence: "Mi padre me dio un sabio <span class='blank'>____</span> antes del examen.", options: ["consejo", "concejo"], correct: "consejo", explanation: "'Consejo' con S es la recomendación dada a una persona." },
         { sentence: "Iré a la biblioteca en cuanto <span class='blank'>____</span> terminado los deberes.", options: ["haya", "halla"], correct: "haya", explanation: "'Haya' con Y es del verbo haber. 'Halla' con LL es del verbo hallar." }
     ],
     c_s: [
@@ -240,13 +242,13 @@ const dataset = {
         { sentence: "La protec<span class='blank'>_</span>ión del medio ambiente es una responsabilidad colectiva.", options: ["c", "s"], correct: "c", explanation: "Se escribe C en -ción por derivar de 'protector/protegido'." },
         { sentence: "El permi<span class='blank'>_</span>o de conducir debe renovarse periódicamente.", options: ["s", "c"], correct: "s", explanation: "'Permiso' se escribe con S." },
         { sentence: "En aquella oca<span class='blank'>_</span>ión no pudimos asistir a la conferencia.", options: ["sión (con S)", "ción (con C)"], correct: "sión (con S)", explanation: "Ocasión se escribe con S." },
-        { sentence: "Compró una doci<span class='blank'>_</span>ena de huevos en la tienda del barrio.", options: ["c", "s"], correct: "c", explanation: "Las palabras derivadas de doce se escriben con C." },
+        { sentence: "Compró una do<span class='blank'>_</span>ena de huevos en la tienda del barrio.", options: ["c", "s"], correct: "c", explanation: "Se escribe 'docena' con C porque deriva del número doce, respetando la raíz numérica." },
         { sentence: "Su deci<span class='blank'>_</span>ión fue respetada por todos los miembros del equipo.", options: ["sión (con S)", "ción (con C)"], correct: "sión (con S)", explanation: "Decisión se escribe con S por derivar de decisivo." },
         { sentence: "El ac<span class='blank'>_</span>eso a la instalación está restringido por seguridad.", options: ["c", "s"], correct: "c", explanation: "Acceso se escribe con doble C (cc)." },
         { sentence: "La pa<span class='blank'>_</span>ión por el arte se nota en cada una de sus obras.", options: ["sión (con S)", "ción (con C)"], correct: "sión (con S)", explanation: "Pasión se escribe con S." },
         { sentence: "Fue necesario ha<span class='blank'>_</span>er una pausa en mitad del camino.", options: ["c", "s"], correct: "c", explanation: "El verbo hacer se escribe con C." },
         { sentence: "El tra<span class='blank'>_</span>o de la línea debe ser firme y recto.", options: ["z", "s"], correct: "z", explanation: "Trazo se escribe con Z." },
-        { sentence: "La a<span class='blank'>_</span>eutuna es un fruto muy común en nuestra región.", options: ["c", "s"], correct: "c", explanation: "Aceituna se escribe con C." }
+        { sentence: "La a<span class='blank'>_</span>eituna es un fruto muy común en nuestra región.", options: ["c", "s"], correct: "c", explanation: "Aceituna se escribe con C." }
     ],
     h: [
         { sentence: "Los niños vieron volar un co<span class='blank'>_</span>ete durante el festival.", options: ["h", "sin H"], correct: "h", explanation: "'Cohete' lleva H intermedia." },
@@ -266,55 +268,55 @@ const dataset = {
         { sentence: "El <span class='blank'>_</span>umo de la chimenea salía lentamente.", options: ["h", "sin H"], correct: "h", explanation: "Humo se escribe con H inicial." }
     ],
     b_v: [
-        { sentence: "Aquel joven siempre demostró una gran amabi<span class='blank'>_</span>idad.", options: ["lidad (con B)", "lidad (con V)"], correct: "lidad (con B)", explanation: "Palabras terminadas en -bilidad llevan B." },
+        { sentence: "Aquel joven siempre demostró una gran ama<span class='blank'>_</span>ilidad.", options: ["b", "v"], correct: "b", explanation: "Las palabras terminadas en -bilidad se escriben con B (amabilidad)." },
         { sentence: "Ayer él tu<span class='blank'>_</span>o que caminar varios kilómetros por la avería.", options: ["v", "b"], correct: "v", explanation: "Pretérito perfecto de tener (tuvo) lleva V." },
-        { sentence: "Es imprescindible revi<span class='blank'>_</span>ar el texto antes de la publicación.", options: ["s (con V)", "s (con B)"], correct: "s (con V)", explanation: "Revisar deriva de ver/visión y lleva V." },
-        { sentence: "Llevaba una co<span class='blank'>_</span>erta de lana para protegerse del frío.", options: ["mbierta (con B)", "mvierta (con V)"], correct: "mbierta (con B)", explanation: "Antes de B siempre se escribe M (mb)." },
-        { sentence: "Fue una experiencia inol<span class='blank'>_</span>idable para todo el grupo.", options: ["vi", "bi"], correct: "vi", explanation: "Inolvidable lleva V tras N (nv) y B en -ble." },
+        { sentence: "Es imprescindible re<span class='blank'>_</span>isar el texto antes de la publicación.", options: ["v", "b"], correct: "v", explanation: "Revisar proviene de ver/visión y se escribe con V." },
+        { sentence: "El com<span class='blank'>_</span>ate entre los deportistas fue muy disputado.", options: ["b", "v"], correct: "b", explanation: "Antes de la letra B siempre se escribe M (mb)." },
+        { sentence: "Fue una experiencia inol<span class='blank'>_</span>idable para todo el grupo.", options: ["v", "b"], correct: "v", explanation: "Inolvidable lleva V tras N (nv)." },
         { sentence: "El auto<span class='blank'>_</span>ús llegó puntual a la estación.", options: ["b", "v"], correct: "b", explanation: "Autobús se escribe con B." },
-        { sentence: "El animal se mos<span class='blank'>_</span>raba muy dócil con los cuidadores.", options: ["traba (con B)", "traba (con V)"], correct: "traba (con B)", explanation: "Pretérito imperfecto (-aba) lleva B." },
-        { sentence: "Siempre reci<span class='blank'>_</span>ía a sus visitas con una sonrisa.", options: ["bía", "vía"], correct: "bía", explanation: "Verbos terminados en -bir llevan B." },
-        { sentence: "Es necesario ad<span class='blank'>_</span>ertir a los transeúntes sobre el peligro.", options: ["v", "b"], correct: "v", explanation: "Tras el prefijo ad- se escribe V." },
-        { sentence: "La mo<span class='blank'>_</span>ilidad reducida requiere accesos adaptados.", options: ["vilidad (con V)", "bilidad (con B)"], correct: "vilidad (con V)", explanation: "Movilidad es excepción a -bilidad y lleva V." },
-        { sentence: "Caminá<span class='blank'>_</span>amos por la orilla del río al atardecer.", options: ["bamos (con B)", "vamos (con V)"], correct: "bamos (con B)", explanation: "Pretérito imperfecto (-bamos) lleva B." },
+        { sentence: "El animal se mostra<span class='blank'>_</span>a muy dócil con los cuidadores.", options: ["b", "v"], correct: "b", explanation: "Las terminaciones del pretérito imperfecto (-aba) se escriben con B." },
+        { sentence: "Siempre reci<span class='blank'>_</span>ía a sus visitas con una sonrisa.", options: ["b", "v"], correct: "b", explanation: "Verbos terminados en -bir llevan B." },
+        { sentence: "Es necesario ad<span class='blank'>_</span>ertir a los transeúntes sobre el peligro.", options: ["v", "b"], correct: "v", explanation: "Tras el prefijo ad- se escribe V (advertir)." },
+        { sentence: "La mo<span class='blank'>_</span>ilidad reducida requiere accesos adaptados.", options: ["v", "b"], correct: "v", explanation: "Movilidad es una excepción a la regla de -bilidad y se escribe con V." },
+        { sentence: "Caminá<span class='blank'>_</span>amos por la orilla del río al atardecer.", options: ["b", "v"], correct: "b", explanation: "Pretérito imperfecto (-bamos) se escribe con B." },
         { sentence: "La ne<span class='blank'>_</span>era guardaba los alimentos bien frescos.", options: ["v", "b"], correct: "v", explanation: "Nevera se escribe con V." },
         { sentence: "Su actitud demostró una gran sa<span class='blank'>_</span>iduría.", options: ["b", "v"], correct: "b", explanation: "Sabiduría se escribe con B." },
-        { sentence: "Ese objeto es muy fra<span class='blank'>_</span>il y puede romperse.", options: ["gil (con G)", "jil (con J)"], correct: "gil (con G)", explanation: "Frágil se escribe con G." },
+        { sentence: "El niño esta<span class='blank'>_</span>a muy contento con su regalo.", options: ["b", "v"], correct: "b", explanation: "Pretérito imperfecto del verbo estar (estaba) lleva B." },
         { sentence: "El su<span class='blank'>_</span>suelo de la ciudad alberga antiguas galerías.", options: ["b", "v"], correct: "b", explanation: "El prefijo sub- lleva B." }
     ],
     y_ll: [
         { sentence: "Es importante que él va<span class='blank'>_</span>a a la consulta médica a tiempo.", options: ["y", "ll"], correct: "y", explanation: "'Vaya' con Y es del verbo ir." },
-        { sentence: "Colocaron una va<span class='blank'>_</span>a de madera alrededor del jardín.", options: ["ll", "y"], correct: "ll", explanation: "'Valla' con LL es una cerca." },
-        { sentence: "El médico le aplicó una in<span class='blank'>_</span>ección para aliviar el dolor.", options: ["ye", "lle"], correct: "ye", explanation: "Tras prefijo in- se escribe Y." },
-        { sentence: "El niño encontró una pequeña santi<span class='blank'>_</span>a en el campo.", options: ["lla", "ya"], correct: "lla", explanation: "Terminaciones -illa/-illo llevan LL." },
-        { sentence: "No te apo<span class='blank'>_</span>es en esa pared recién pintada.", options: ["yes", "lles"], correct: "yes", explanation: "El verbo apoyar lleva Y." },
-        { sentence: "El bote ca<span class='blank'>_</span>ó al río por el fuerte viento.", options: ["yó", "lló"], correct: "yó", explanation: "Formas de caer sin ll ni y llevan Y (cayó)." },
+        { sentence: "Colocaron una va<span class='blank'>_</span>a de madera alrededor del jardín.", options: ["ll", "y"], correct: "ll", explanation: "'Valla' con LL es una cerca o cerramiento." },
+        { sentence: "El médico le aplicó una in<span class='blank'>_</span>ección para aliviar el dolor.", options: ["y", "ll"], correct: "y", explanation: "Tras prefijo in- se escribe Y (inyección)." },
+        { sentence: "Se sentó en la si<span class='blank'>_</span>a a descansar un momento.", options: ["ll", "y"], correct: "ll", explanation: "'Silla' se escribe con LL." },
+        { sentence: "No te apo<span class='blank'>_</span>es en esa pared recién pintada.", options: ["y", "ll"], correct: "y", explanation: "El verbo apoyar lleva Y." },
+        { sentence: "El bote ca<span class='blank'>_</span>ó al río por el fuerte viento.", options: ["y", "ll"], correct: "y", explanation: "Formas de caer sin ll ni y llevan Y (cayó)." },
         { sentence: "El perro empezó a a<span class='blank'>_</span>ular durante la noche.", options: ["ll", "y"], correct: "ll", explanation: "Aullar se escribe con LL." },
-        { sentence: "Había un pro<span class='blank'>_</span>ecto muy interesante sobre energías renovables.", options: ["yec", "llec"], correct: "yec", explanation: "Secuencia -yec- lleva Y." },
-        { sentence: "Compró una boci<span class='blank'>_</span>a para la bicicleta de carreras.", options: ["lla", "ya"], correct: "lla", explanation: "Boquilla termina en -illa (LL)." },
-        { sentence: "Aquel hombre le e<span class='blank'>_</span>ó la mano cuando más lo necesitaba.", options: ["ch", "hch"], correct: "ch", explanation: "Echó (echar) va sin H." },
-        { sentence: "Es un plato muy sen<span class='blank'>_</span>illo de preparar.", options: ["cillo (con C)", "sillo (con S)"], correct: "cillo (con C)", explanation: "Sencillo lleva C y termina en -illo (LL)." },
-        { sentence: "La lluvia comenzó a ca<span class='blank'>_</span>er intensamente.", options: ["er", "her"], correct: "er", explanation: "Caer se escribe sin H." },
-        { sentence: "Tuvimos que le<span class='blank'>_</span>er el documento con detenimiento.", options: ["er", "her"], correct: "er", explanation: "Leer no lleva H." },
-        { sentence: "El marti<span class='blank'>_</span>o es una herramienta básica de carpintería.", options: ["llo", "yo"], correct: "llo", explanation: "Martillo termina en -illo (LL)." },
-        { sentence: "Aquella joya está hecha de un bri<span class='blank'>_</span>ante muy puro.", options: ["llan", "yan"], correct: "llan", explanation: "Brillante se escribe con LL." }
+        { sentence: "Había un pro<span class='blank'>_</span>ecto muy interesante sobre energías renovables.", options: ["y", "ll"], correct: "y", explanation: "Secuencia -yec- lleva Y (proyecto)." },
+        { sentence: "Se hizo un golpe fuerte en la rodi<span class='blank'>_</span>a.", options: ["ll", "y"], correct: "ll", explanation: "Terminación -illa se escribe con LL (rodilla)." },
+        { sentence: "Aquel hombre le e<span class='blank'>_</span>ó una mano cuando lo necesitaba.", options: ["ch", "hch"], correct: "ch", explanation: "Echó (del verbo echar) va sin H." },
+        { sentence: "Es un trabajo muy sen<span class='blank'>_</span>illo de realizar.", options: ["cillo (con C y LL)", "sillo (con S y LL)"], correct: "cillo (con C y LL)", explanation: "Sencillo lleva C y termina en -illo (LL)." },
+        { sentence: "Utilizó la <span class='blank'>_</span>ave para abrir la puerta principal.", options: ["ll", "y"], correct: "ll", explanation: "'Llave' se escribe con LL." },
+        { sentence: "Merendamos una <span class='blank'>_</span>alleta de chocolate recién horneada.", options: ["galle (con LL)", "gaye (con Y)"], correct: "galle (con LL)", explanation: "'Galleta' se escribe con LL." },
+        { sentence: "El marti<span class='blank'>_</span>o es una herramienta básica de carpintería.", options: ["ll", "y"], correct: "ll", explanation: "Martillo termina en -illo (LL)." },
+        { sentence: "Aquella joya está hecha de un bri<span class='blank'>_</span>ante muy puro.", options: ["ll", "y"], correct: "ll", explanation: "Brillante se escribe con LL." }
     ],
     g_j: [
-        { sentence: "Es necesario corre<span class='blank'>_</span>ir el texto antes de la entrega.", options: ["g", "j"], correct: "g", explanation: "Verbos en -ger/-gir llevan G." },
+        { sentence: "Es necesario corre<span class='blank'>_</span>ir el texto antes de la entrega.", options: ["g", "j"], correct: "g", explanation: "Verbos en -ger/-gir llevan G (corregir)." },
         { sentence: "El artesano debe te<span class='blank'>_</span>er la manta con sumo cuidado.", options: ["j", "g"], correct: "j", explanation: "'Tejer' es excepción a -ger/-gir y lleva J." },
-        { sentence: "Guardó todas sus pertenencias en el equipa<span class='blank'>_</span>e de mano.", options: ["je", "ge"], correct: "je", explanation: "Terminaciones -aje/-eje llevan J." },
-        { sentence: "El profesor nos pi<span class='blank'>_</span>ió que entregáramos el trabajo el lunes.", options: ["d", "di"], correct: "d", explanation: "Pidió proviene de pedir." },
-        { sentence: "Él nos di<span class='blank'>_</span>o la verdad desde el primer momento.", options: ["jo", "go"], correct: "jo", explanation: "Pretérito de decir lleva J (dijo)." },
+        { sentence: "Guardó todas sus pertenencias en el equipa<span class='blank'>_</span>e de mano.", options: ["j", "g"], correct: "j", explanation: "Terminaciones -aje/-eje llevan J (equipaje)." },
+        { sentence: "En el safari pudimos fotografiar a una alta <span class='blank'>_</span>irafa.", options: ["j", "g"], correct: "j", explanation: "'Jirafa' se escribe siempre con J." },
+        { sentence: "Él nos di<span class='blank'>_</span>o la verdad desde el primer momento.", options: ["j", "g"], correct: "j", explanation: "Pretérito del verbo decir lleva J (dijo)." },
         { sentence: "Su actuación fue verdaderamente ma<span class='blank'>_</span>estuosa.", options: ["j", "g"], correct: "j", explanation: "Majestuosa se escribe con J." },
         { sentence: "Es un re<span class='blank'>_</span>istro oficial de documentos públicos.", options: ["g", "j"], correct: "g", explanation: "Registro se escribe con G." },
         { sentence: "La tra<span class='blank'>_</span>edia conmocionó a toda la comunidad.", options: ["g", "j"], correct: "g", explanation: "Tragedia se escribe con G." },
-        { sentence: "El ruido del motor empezó a cru<span class='blank'>_</span>ir de repente.", options: ["jir", "gir"], correct: "jir", explanation: "'Crujir' es excepción a -gir y lleva J." },
-        { sentence: "Debemos de<span class='blank'>_</span>ar las llaves en la recepción del hotel.", options: ["jar", "gar"], correct: "jar", explanation: "Dejar se escribe con J." },
+        { sentence: "El ruido del motor empezó a cru<span class='blank'>_</span>ir de repente.", options: ["j", "g"], correct: "j", explanation: "'Crujir' es excepción a -gir y lleva J." },
+        { sentence: "Debemos de<span class='blank'>_</span>ar las llaves en la recepción del hotel.", options: ["j", "g"], correct: "j", explanation: "Dejar se escribe con J." },
         { sentence: "El le<span class='blank'>_</span>islador presentó una nueva propuesta parlamentaria.", options: ["g", "j"], correct: "g", explanation: "Palabras que empiezan por legi- llevan G." },
-        { sentence: "Lograron esco<span class='blank'>_</span>er la mejor opción entre las disponibles.", options: ["ger", "jer"], correct: "ger", explanation: "Escoger termina en -ger (G)." },
-        { sentence: "El ori<span class='blank'>_</span>en de la leyenda es muy antiguo.", options: ["gen", "jen"], correct: "gen", explanation: "Origen se escribe con G." },
-        { sentence: "Su comportamiento fue muy plau<span class='blank'>_</span>ible.", options: ["sible", "cible"], correct: "sible", explanation: "Plausible se escribe con S." },
-        { sentence: "El paisa<span class='blank'>_</span>e montañoso era espectacular durante la mañana.", options: ["je", "ge"], correct: "je", explanation: "Terminación -aje lleva J." }
+        { sentence: "Lograron esco<span class='blank'>_</span>er la mejor opción entre las disponibles.", options: ["g", "j"], correct: "g", explanation: "Escoger termina en -ger (G)." },
+        { sentence: "El ori<span class='blank'>_</span>en de la leyenda es muy antiguo.", options: ["g", "j"], correct: "g", explanation: "Origen se escribe con G." },
+        { sentence: "Había mucha <span class='blank'>_</span>ente esperando en la plaza.", options: ["g", "j"], correct: "g", explanation: "'Gente' se escribe con G." },
+        { sentence: "El paisa<span class='blank'>_</span>e montañoso era espectacular durante la mañana.", options: ["j", "g"], correct: "j", explanation: "Terminación -aje lleva J." }
     ],
     diptongo_hiato: [
         { sentence: "La palabra 'país' tiene la secuencia pa-ís, por lo que forma un <span class='blank'>____</span>.", options: ["hiato (lleva tilde)", "diptongo (sin tilde)"], correct: "hiato (lleva tilde)", explanation: "Hiato acentual: vocal cerrada tónica (í) junto a abierta (a)." },
@@ -332,6 +334,28 @@ const dataset = {
         { sentence: "En 'limpiabotas', la secuencia '-pia-' de la primera parte es un <span class='blank'>____</span>.", options: ["diptongo", "hiato"], correct: "diptongo", explanation: "Unión de 'i' y 'a' en una sílaba es diptongo." },
         { sentence: "La palabra 'raíz' se separa como ra-íz, lo cual representa un <span class='blank'>____</span>.", options: ["hiato", "diptongo"], correct: "hiato", explanation: "Vocal 'í' tónica genera hiato con 'a'." },
         { sentence: "En el verbo 'cambiáis', la combinación '-iái-' constituye un <span class='blank'>____</span>.", options: ["triptongo", "diptongo"], correct: "triptongo", explanation: "Tres vocales continuas forman triptongo." }
+    ],
+    acentuacion: [
+        { sentence: "En la oración 'El <strong>camión</strong> transportaba la carga', la palabra resaltada es <span class='blank'>____</span>.", options: ["Aguda", "Llana", "Esdrújula"], correct: "Aguda", explanation: "'ca-mión': La fuerza de voz recae en la última sílaba y termina en N, por lo que lleva tilde." },
+        { sentence: "En la frase 'El perro corría por el <strong>árbol</strong>', la palabra resaltada es <span class='blank'>____</span>.", options: ["Llana", "Aguda", "Esdrújula"], correct: "Llana", explanation: "'ár-bol': La fuerza de voz recae en la penúltima sílaba y no termina en n, s o vocal." },
+        { sentence: "En la oración 'Compró una cámara <strong>mágica</strong>', la palabra resaltada es <span class='blank'>____</span>.", options: ["Esdrújula", "Aguda", "Llana"], correct: "Esdrújula", explanation: "'má-gi-ca': La fuerza de voz recae en la antepenúltima sílaba; siempre llevan tilde." },
+        { sentence: "En la frase 'Mañana iré al <strong>café</strong> del centro', la palabra resaltada es <span class='blank'>____</span>.", options: ["Aguda", "Llana", "Esdrújula"], correct: "Aguda", explanation: "'ca-fé': La fuerza de voz está en la última sílaba y termina en vocal." },
+        { sentence: "En la oración 'Escribió una carta con su <strong>lápiz</strong>', la palabra resaltada es <span class='blank'>____</span>.", options: ["Llana", "Aguda", "Esdrújula"], correct: "Llana", explanation: "'lá-piz': La fuerza de voz recae en la penúltima sílaba y termina en Z." },
+        { sentence: "En la frase 'El médico atendió al <strong>paciente</strong>', la palabra resaltada es <span class='blank'>____</span>.", options: ["Llana", "Aguda", "Esdrújula"], correct: "Llana", explanation: "'pa-cien-te': La sílaba tónica es la penúltima (cien) y termina en vocal (sin tilde)." },
+        { sentence: "En la oración 'Resolvemos el problema de <strong>matemáticas</strong>', la palabra resaltada es <span class='blank'>____</span>.", options: ["Esdrújula", "Aguda", "Llana"], correct: "Esdrújula", explanation: "'ma-te-má-ti-cas': La fuerza recae en la antepenúltima sílaba." },
+        { sentence: "En la frase 'Escuchó la canción en el <strong>Sofá</strong>', la palabra resaltada es <span class='blank'>____</span>.", options: ["Aguda", "Llana", "Esdrújula"], correct: "Aguda", explanation: "'so-fá': La fuerza recae en la última sílaba y termina en vocal." },
+        { sentence: "En la oración 'El <strong>teléfono</strong> sonó varias veces', la palabra resaltada es <span class='blank'>____</span>.", options: ["Esdrújula", "Aguda", "Llana"], correct: "Esdrújula", explanation: "'te-lé-fo-no': La sílaba tónica es la antepenúltima." },
+        { sentence: "En la frase 'El atleta ganó un gran <strong>trofeo</strong>', la palabra resaltada es <span class='blank'>____</span>.", options: ["Llana", "Aguda", "Esdrújula"], correct: "Llana", explanation: "'tro-fe-o': La fuerza recae en la penúltima sílaba (fe)." },
+        { sentence: "En la oración 'El <strong>capitán</strong> dirigió el barco', la palabra resaltada es <span class='blank'>____</span>.", options: ["Aguda", "Llana", "Esdrújula"], correct: "Aguda", explanation: "'ca-pi-tán': Tónica en la última sílaba y termina en N." },
+        { sentence: "En la frase 'Guardó el libro en la <strong>mochila</strong>', la palabra resaltada es <span class='blank'>____</span>.", options: ["Llana", "Aguda", "Esdrújula"], correct: "Llana", explanation: "'mo-chi-la': La fuerza de voz está en la penúltima sílaba (chi)." },
+        { sentence: "En la oración 'El <strong>pájaro</strong> voló muy alto', la palabra resaltada es <span class='blank'>____</span>.", options: ["Esdrújula", "Aguda", "Llana"], correct: "Esdrújula", explanation: "'pá-ja-ro': La fuerza de voz recae en la antepenúltima sílaba." },
+        { sentence: "En la frase 'Bebió un vaso de <strong>agua</strong> fresca', la palabra resaltada es <span class='blank'>____</span>.", options: ["Llana", "Aguda", "Esdrújula"], correct: "Llana", explanation: "'a-gua': Tónica en la penúltima sílaba (a) y termina en vocal." },
+        { sentence: "En la oración 'Resolvió la ecuación de <strong>física</strong>', la palabra resaltada es <span class='blank'>____</span>.", options: ["Esdrújula", "Aguda", "Llana"], correct: "Esdrújula", explanation: "'fí-si-ca': La fuerza de voz está en la antepenúltima sílaba." },
+        { sentence: "En la frase 'Comió un rico <strong>pastel</strong> de nata', la palabra resaltada es <span class='blank'>____</span>.", options: ["Aguda", "Llana", "Esdrújula"], correct: "Aguda", explanation: "'pas-tel': La fuerza de voz está en la última sílaba; no lleva tilde porque termina en L." },
+        { sentence: "En la oración 'El <strong>público</strong> aplaudió al final', la palabra resaltada es <span class='blank'>____</span>.", options: ["Esdrújula", "Aguda", "Llana"], correct: "Esdrújula", explanation: "'pú-bli-co': Tónica en la antepenúltima sílaba." },
+        { sentence: "En la frase 'Corrió rápidamente hacia el <strong>jardín</strong>', la palabra resaltada es <span class='blank'>____</span>.", options: ["Aguda", "Llana", "Esdrújula"], correct: "Aguda", explanation: "'jar-dín': Tónica en la última sílaba y termina en N." },
+        { sentence: "En la oración 'Escribió una nota en el <strong>cuaderno</strong>', la palabra resaltada es <span class='blank'>____</span>.", options: ["Llana", "Aguda", "Esdrújula"], correct: "Llana", explanation: "'cua-der-no': La sílaba tónica es la penúltima (der)." },
+        { sentence: "En la frase 'Visitaron una pirámide <strong>antigua</strong>', la palabra resaltada es <span class='blank'>____</span>.", options: ["Llana", "Aguda", "Esdrújula"], correct: "Llana", explanation: "'an-ti-gua': Tónica en la penúltima sílaba (ti) y termina en vocal." }
     ]
 };
 
